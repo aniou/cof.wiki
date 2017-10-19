@@ -63,3 +63,437 @@ Example:
     tcp        0      0  *.22                   *.*                    LISTEN
 
 Some tools provide a rudimentary filters and column selectors (ps).
+
+2. format proposals
+
+After several iterations and tests made on humans (shame on me), for
+sake of a better readability, I've even simplified my initial project. 
+In the current form we have only three general types of lines (along
+with some subtypes):
+
+2.1 Special lines that starts from '#'. All of them should and may be 
+    ignored by tools if required. Rule is simple: "if it begins with
+    '#' then it doesn't contains data".
+
+    BUT: I think that meta-data shouldn't be discarded by filters
+    - user should see the same data from 'raw' and 'filtered' output
+    because it eleminates surprsises. "Implicit is better
+    than explicit" (Guido van Rossum).
+
+   a) meta-data for filters, in form.
+      # meta key:value    key2:value2 
+      # meta key3:value3  key3:value3
+
+      Meta-lines should be formatted in pleasant-for-raw-eye form and
+      may be splitted into multiple lines. Shouldn't be overused.
+
+      At this moment I see two, possibble use-cases for meta fields:
+      - prog: with full pathname or program name. It may be used by
+              filter to adjust behaviour or to format data according
+              to program-specific criteria
+
+      - fmt:  to pass additional information about column formatting
+              (sizes, types?), something like: 
+              "%ip4 %20s %i %-": "treat first column as IPv4 addr,
+              second as string with max length 20 chars, 
+              third as integer,
+              type of fourth determine by other mechanism"
+
+              It is somewhat redundant feature because column format
+              may also be determined by: 
+              - well-known names (Interface, MAC, Route, IPv4, Capacity)
+              - column names, program names and - possible - program
+                version taken from meta-fields and described in optional
+                configuration database (like termcap one)
+              - format can be guessed ("if it is all-numeric one then 
+                convert it to standard integer")                                                                                        
+ 
+   b) start of header block. Marks NEXT line as a header line.
+      There are two possibbilities, I'm unsure which should be selected:
+
+      b1) single, empty comment: '#'
+      b2) single, empty line:   ''
+  
+      That - MANDATORY - line has additional purpose: provide better,
+      visual separation between 'machine' and regular, tabular data
+      and was explicitly indicated by test subjects as "important
+      difference".
+
+  c)  ordinary comments, that starts with '# '. This is a place for
+      extra messages like:
+
+        # total count: 30
+        # Active Internet connections (including servers) 
+        and so on...
+
+  d) [optional] error messages, that starts from '#err '. Yes, I know
+     about stderr - but often stderr are redirected to stdout and it
+     may be convinient for future filters (for marking them in red,
+     for example)
+
+  e) [optional] warning messages, that starts from '#warn '. Rationale
+     as above.
+
+
+2.2 Header lines - defines column names and allow filters to determine
+    kind of data in particular column.
+
+    I'm not sure about preffered format, there is a dillema - should
+    space be allowed in column names? From one side - it is more 
+    pleasant to read but:
+    - forces us to restrict column separator to TAB
+    - make parsers more complicated, require escaping like:
+      Mounted\ on='/opt'
+   I'm also against using dot '.' because it closes a way to
+   write more complicated fiters/combiners (like: 'take output from
+   two commands and combine them).
+
+   So, for column names, I prefer:
+     - [a-zA-Z0-9]
+     - underscore
+     - minus-sign 
+     - percent-sign(?)  - rather not. It is convinient for macros
+                          or in-filter expansions and does not
+                          conflict with shell
+     - [any proposals]?
+
+   All headers should fit into single line.
+
+   Headers MUST be treated as case insensitive. It is more pleasant
+   to write 'where local_ipv4=1.2.3.4' than 'Local_IPv4='
+
+   Headers shouldn't be separated from data by additional, vertical
+   marks, like '--------' (like in cpuctl output). This is redundant.
+
+
+
+2.3 Data lines - column-formatted, separated by tabs and spaces.
+ 
+   We should provide basic guidelines for data formatting, i.e.:
+   a) allow/disallow suffixes like KiB, kb, M etc. (as far I can 
+      see there is no problem with that)
+
+   b) allow/disallow using percent sign '%' to denote percentage
+      values. It is redundant, I think and should be forbidden
+      - column names give us enough information about kind of data
+
+   c) using quotations when string data may contains tabs or spaces?
+      This is most tricky part.
+
+   d) unknown/not applicable/missing values: there are several 
+      possibilites, like: '-' or '?' or '_'. 
+
+      There should be only one value - but it also depends from 
+      selected variant of filter syntax (see below). Some forms
+      may conflict with current shells or (read|edit)line library 
+      ('?' or '-').                                                                                                                     
+
+   e) "ANY IP addr" should be denoted as '0.0.0.0', not by asterisk
+
+2.4 Sample outputs:
+
+  Some additional examples (with colored variants included) will
+  be available at: http://aniou.smutek.pl/cof/sample.html 
+
+  a) current arp
+
+    localhost$ arp -an
+    ? (1.2.3.2) at 00:11:32:cc:aa:bb on wm0
+    ? (1.2.3.1) at aa:aa:bb:20:1a:cb on wm0
+    ? (1.2.3.91) at 44:8a:5b:aa:aa:aa on wm0
+
+  b) new arp
+
+    localhost$ arp -an
+    # meta prog:/usr/sbin/arp ver:2
+    #
+    Host  IPv4        MAC                Interface
+    -     1.2.3.2     00:11:32:cc:aa:bb  wm0
+    -     1.2.3.1     aa:aa:bb:20:1a:cb  wm0
+    -     1.2.3.91    44:8a:5b:aa:aa:aa  wm0
+
+  c) new df   
+
+    $ df
+    # meta prog:/bin/df version:8.25-gnu
+    #
+    Filesystem    1024-blocks      Used Available Capacity Mounted
+    udev              1837416         0   1837416        0 /dev
+    tmpfs              371560      5956    365604        2 /run
+
+  d) new netstat
+
+    localhost$ netstat -an -f inet6
+    # meta prog:/sbin/netstat
+    # Active Internet6 connections (including servers)
+    #
+    Proto Recv-Q Send-Q  Local_Addr Local_port Foreign_Addr Foreign_Port  State
+    tcp6       0      0    0.0.0.0          22      0.0.0.0            -  LISTEN
+
+    - I'm not sure about 'Proto' column. Maybe it should be 'tcp' with extra 'Family'                                                   
+   column instead?
+
+
+2.5 Open questions:
+
+Choose format or filter logic for following:
+
+- ifconfig
+- df -G
+- ping
+
+
+
+3. Utilities
+
+At first - there already are many: awk, sed, perl, python, cut, grep... 
+But improved output format make a room for some new utilities that may
+get users attention.
+
+In general I want to achieve something like PowerShell behaviour, but 
+without hassle and cruft. As side effect I should be able to create 
+various output filters, internationalise messages and column names, 
+convert data to various formats and made routine administration tasks 
+easier - all in  "proper unix way".
+
+For example, in PowerShell we are able to do something like that:
+
+   Y:\> Get-Process | Select VM,Id,Handles,Name | select -last 5
+
+            VM          Id     Handles Name
+            --          --     ------- ----
+      59392000        7655         147 WmiPrvSE
+      44191744        9811         165 WmiPrvSE
+     165384192        3122         226 Gogo
+      45375488        6433          24 GogoHelper
+      56348672        5244         205 WUDFHost
+
+
+At this moment I have a kind of sketch-like program, called 'sel'.
+It looks terrible and works unreliable but is sufficient to test
+general look-and-feel.
+
+Word of warning: some samples were created from gnu-tools on linux host 
+- at this stage this is irrelevant for general idea.
+
+Example: "show columns number 1,2,3 and one named 'mounted' but only when
+'Filesystem' is equal to 'tmpfs' and column 'Used' is greater than 10.
+
+    $ df | sel 1,2,3,mounted where Filesystem -eq tmpfs -a Used -gt 10
+    Filesystem 1024-blocks   Used  Mounted        
+    tmpfs           371560   5956  /run          
+    tmpfs          1857800  56916  /dev/shm      
+    tmpfs           371560     36  /run/user/3000 
+
+"Take only single value" [XXX: in such case output value shouldn't be 
+padded by spaces, how achieve that?]
+
+    $ df | sel -q Used where Mounted -eq /opt
+    123456
+
+Raw output (discussed below):
+
+    $ df
+    # meta prog:/bin/df version:8.25-gnu
+    #
+    Filesystem    1024-blocks      Used Available Capacity Mounted
+    udev              1837416         0   1837416        0 /dev
+    tmpfs              371560      5956    365604        2 /run
+    ...
+ 
+
+Possible features - command combining?
+
+  ( netstat -f inet6 ; arp -n ) | \
+       sel netstat.source_ipv4, \
+           arp.mac \
+     where "netstat.source_ipv4 -eq arp.ipv4 -a netstat.state -eq 'ESTABLISHED'"
+
+4. Integration with existing tools.
+
+Word of warning: this particular area was not tested and I'm not sure that
+that is a best possible solution. 
+
+Integration with external filter may be made in the same way as man(1)
+utility uses PAGER variable. There should be additional parameter that
+allow us to pass arguments directly to filter. Somewhat like '--libxo'
+in FreeBSD.
+
+a) output format may be selected by two environment variables: general 
+   and particular, for example:
+    
+   OUTPUT_FORMAT=classic  - forces current behaviour
+   OUTPUT_FORMAT=cof      - select 'new' format
+   OUTPUT_FORMAT_df=cof   - the same but only for 'df' 
+
+b) optional automatic filter may be selected in the same way:
+
+   OUTPUT_FILTER    = /usr/bin/sel   - select filter for all commands
+   OUTPUT_FILTER_df =                - disable filter for single command
+
+c) passing extra parameters:
+
+   Option name should be easy to use and pass directly to $OUTPUT_FILTER
+   I'm also affraid about possible clashes in getopt.
+
+   Possible options:
+   c1) df -/ '[filter here]'            (it is a valid option)?
+   c2) df --of '[filter options here]'  (from 'output filter')
+
+5. Filter's own arguments
+
+There are three kinds of arguments that filter can consume:
+
+   sel [flags] [selectors] [filters]
+
+a) flags like '-q' - quiet (output only data)
+
+   sel -q [selectors] [filters]
+
+b) selector fields - column names or numbers. There are 
+   at least two possibilities - with and without option:
+
+   b1) df | sel 1,2,mounted 
+       
+       in variant with integrated-filter it may be one of:
+
+       df -/ 1,2,mounted      
+       df --of 1,2,mounted
+
+
+   b2) df | sel -f 1,2,mounted    <- I prefer that one due to consistency
+                                     with flags  
+
+       in variant with integrated-filter it may be one of:
+
+       df -/ '-f 1,2,mounted'
+       df --of '-f 1,2,mounted'
+
+c) filter field denoted by -w 
+
+   In previous version it was word 'where' but I change
+   it for sake of consistency.
+
+   When we come to filter syntax there are some alternatives.
+   I rather prefer find-like syntax rather than sql-one - 
+   it looks like less error-prone in shell environment.
+
+   For example, lack of quotation marks around Used>1 gave
+   us new file ('1') in place of expected result.
+
+   sel -f 1 -w Used>1      
+
+   Lack o quotation in this case is easier to spot:
+
+   sel -f 1 -w Used -gt 1
+
+
+   - column names are case insensitive
+   - literals should be enclosed in single quotes: ''
+   - numbers shouldn't be quoted at all
+   - common comparison operations are available (see test man page)
+     -gt, -lt, -le, -eq
+   - there are AND and OR operators: -a, -o
+   - filters may be grouped by ()
+   
+
+   Some examples:
+
+
+
+- arguments format:
+
+    sel 1,2,3 where field -lt value 
+
+    sel -f 1,2,field -w field -lt value
+
+6. Some background: existing formats and implementations
+
+6.1 XML
+
+There were discussions and various tools/libraries (libprop, xmlgrep)
+- but I simply don't see XML in role of basic messaging format for daily 
+routines so I even don't dig into.
+
+6.2 JSON
+
+Additional reading:
+- https://en.wikipedia.org/wiki/JSON_Streaming#Line_delimited_JSON
+
+Pros
+- familiar to users
+- widespread
+- many, simple parsers
+- JSON format, when used consequently, has ability to pass multiple, 
+  structured information to consumers, for example: number of selected 
+  elements, details about implementation and so on, like on following
+  examples.
+
+Cons
+- not convenient for humans to read, after all. 
+  See so-called 'simplified, compact' version from following request:
+
+    /usr/src/contrib/libxo/libxo % netstat --libxo json,ld 1
+    {
+      "statistics": [
+       { "received-packets": 2, "received-errors": 0, "dropped-packets": 0, "received-bytes": 132, "sent-packets": 4, "send-errors": 0, "sent-bytes": 1080, "collisions": 0 },
+       { "received-packets": 2, "received-errors": 0, "dropped-packets": 0, "received-bytes": 132, "sent-packets": 6, "send-errors": 0, "sent-bytes": 1964, "collisions": 0 },
+       { "received-packets": 1, "received-errors": 0, "dropped-packets": 0, "received-bytes": 66, "sent-packets": 4, "send-errors": 0, "sent-bytes": 1048, "collisions": 0 } 
+    
+  OR https://www.mail-archive.com/freebsd-bugs@freebsd.org/msg36141.html
+
+    {"__version": "1", "arp": {"arp-cache":
+    [{"hostname":"?","ip-address":"172.16.1.1","mac-address":"02:c9:3a:59:26:00","interface":"bridge0","permanent":true,"type":bridge},
+    {"hostname":"olgeni.home.olgeni.com","ip-address":"192.168.0.1","mac-address":"bc:ae:c5:5b:e5:e5","interface":"re0","permanent":true,"type":"ethernet"},
+    {"hostname":"?","ip-address":"192.168.0.254","mac-address":"4c:60:de:f9:44:46","interface":"re0","expires":1173,"type":"ethernet"}]}
+    }
+    
+- example from manual looks nice, but more complicated ones aren't 
+  pleasant to read https://juniper.github.io/libxo/libxo-manual.html#json-output
+
+- JSON isn't stream-oriented, but see a Line_Delimited_JSON
+  https://en.wikipedia.org/wiki/JSON_Streaming#Line_delimited_JSON
+
+- creating proper JSON requires from us "opening" and "closing" sections, see
+  libxo examples (below)
+
+
+
+
+6.3 YAML
+
+Pros
+- also well-known
+- better suited for stream data than JSON (but: how about LDJSON?)
+- probably easier to create than json (we don't need closing bracket
+  for marking end-of-array)
+
+Cons
+- overcomplicated specification and parsers
+- not-so-readable after all
+
+6.4. FreeBSD libxo
+
+https://wiki.freebsd.org/LibXo
+
+Pros
+- from technical point of view I don't see any of them, sorry. 
+
+Cons
+- I have fundamental objections before integrating such a complicated
+  functionality into particular tools (even by shared library)
+  https://juniper.github.io/libxo/libxo-manual.html
+
+  XXX: re-word
+- I don't like mixing data and thinking about output structure into
+  one tools - libxo forces to define things like "open container",
+  "open section" and so on:
+
+  https://github.com/freebsd/freebsd/blob/master/bin/df/df.c#L244
+  https://github.com/freebsd/freebsd/blob/master/bin/ls/print.c#L114
+  https://github.com/Juniper/libxo/blob/master/patches/vmstat.patch#L334
+
+- large amount of work need for integration
+  https://reviews.freebsd.org/D1380
+
+
