@@ -68,62 +68,65 @@ for sake of a better readability, I've even simplified my initial thoughts:
 in the current form we have only **three** types of lines (alongside with 
 few subtypes):
 
-    # meta prog:/usr/sbin/arp ver:2
-    # there are three known addresses below
-    #
-    Host  IPv4        MAC                Interface
-    -     1.2.3.2     00:11:32:cc:aa:bb  wm0
+    $ arp -n                                           < command invocation
+    # meta prog:/usr/sbin/arp ver:2                    < meta data 
+    # there are three known addresses below            < not-structured message
+    #                                                  < 'start-of-headers' marker
+    Host  IPv4        MAC                Interface     < headers
+    -     1.2.3.2     00:11:32:cc:aa:bb  wm0           < tabular data
     -     1.2.3.1     aa:aa:bb:20:1a:cb  wm0
     -     1.2.3.91    44:8a:5b:aa:aa:aa  wm0
-
+    #err Something gone wrong!                         < error message
 
 ### Special lines
-Lines that starts from '#'. All of them should and may be ignored by tools 
-if required. Rule is simple: "if it begins with '#' then it doesn't contains 
-data".
+Lines that starts from a hash: `#`, optionally followed by space  and by 
+string. Rule is simple: *"if it begins with `#` then it doesn't contain 
+tabular data"*.
 
-BUT: I think that meta-data shouldn't be discarded by filters - user should 
-see the same data from 'raw' and 'filtered' output because "Implicit is better
-than explicit" (Guido van Rossum).
+In my opinion tools shouldn't hide meta-data from users - output can be
+[coloured](http://aniou.smutek.pl/cof/sample.html) to provide better
+visibility but user should see the same data from 'raw' and 'filtered'
+output.
 
+1. Meta-data for filters
+   ```
+   # meta key:value    key2:value2
+   # meta key3:value3  key3:value3
+   ```
+   Meta-lines should be formatted in pleasant-for-raw-eye form and
+   may be split into multiple lines. Meta-lines shouldn't be overused
+   because it can create visual chaos.
 
-#### Meta-data for filters
+   At this moment I can see two, possible use-cases for meta fields: 
+   - `prog:<name or path to binary>`: with full pathname or program name. 
+      It may be used by filter to adjust behaviour or to format data 
+      according additional criteria, based on program name or version.
 
-    # meta key:value    key2:value2 
-    # meta key3:value3  key3:value3
+   - `fmt:<format string>`: additional information about columns (sizes,
+     data types). For example `fmt:'%ip4 %20s %i %-'`: should be interpreted
+     as *"treat first column as IPv4 addr, second as string with max length 
+     20 chars, third as integer, type of fourth should be determine in other
+     way"*
 
-Meta-lines should be formatted in pleasant-for-raw-eye form and
-may be splitted into multiple lines. Shouldn't be overused.
+    It is somewhat redundant feature because column format may also be 
+    determined by: 
+    - well-known names, hard-coded into tools (Interface, MAC, Route, IPv4)
+    - column names, program names and - possible - program version taken 
+      from meta-fields and described in optional configuration database 
+      (like termcap one)
+    - format can be guessed ("if it is all-numeric one then convert it to 
+      standard integer") although it requires some caution
 
-At this moment I see two, possibble use-cases for meta fields:
-``prog:<name or path to binary>``: with full pathname or program name. It may be used by filter to adjust behaviour or to format data accordingto program-specific criteria
+2. Start of header block
+   ```
+   #
+   ```
+   Single hash: `#`. Marks NEXT line as a header line. 
 
-``fmt:<format string>`` to pass additional information about column formatting
-(sizes, types?), something like: ``fmt:'%ip4 %20s %i %-'``: *"treat first column as IPv4 addr,
-second as string with max length 20 chars, third as integer,
-type of fourth determine by other mechanism"*
-
-It is somewhat redundant feature because column format
-may also be determined by: 
-- well-known names (Interface, MAC, Route, IPv4, Capacity)
-- column names, program names and - possible - program
-  version taken from meta-fields and described in optional
-  configuration database (like termcap one)
-- format can be guessed ("if it is all-numeric one then 
-  convert it to standard integer") although it is a tricky 
-
----- 
-#### Start of header block. 
-Marks NEXT line as a header line. There are two possibbilities, I'm unsure which should be selected:
-
-1. single, empty comment: '#'
-OR
-2. single, empty line:   ''
-  
-That - MANDATORY - line has additional purpose: provide better,
-visual separation between 'machine' and regular, tabular data
-and was explicitly indicated by test subjects as "important
-difference".
+   That - MANDATORY - line has additional purpose: provide better,
+   visual separation between 'machine' and regular, tabular data
+   and was explicitly indicated by test subjects as "important
+   difference".
 
 ----
 #### Ordinary comments
