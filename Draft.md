@@ -92,62 +92,59 @@ than explicit" (Guido van Rossum).
     # meta key:value    key2:value2 
     # meta key3:value3  key3:value3
 
-  Meta-lines should be formatted in pleasant-for-raw-eye form and
-  may be splitted into multiple lines. Shouldn't be overused.
+Meta-lines should be formatted in pleasant-for-raw-eye form and
+may be splitted into multiple lines. Shouldn't be overused.
 
-      At this moment I see two, possibble use-cases for meta fields:
-      - prog: with full pathname or program name. It may be used by
-              filter to adjust behaviour or to format data according
-              to program-specific criteria
+At this moment I see two, possibble use-cases for meta fields:
+``prog:<name or path to binary>``: with full pathname or program name. It may be used by filter to adjust behaviour or to format data accordingto program-specific criteria
 
-      - fmt:  to pass additional information about column formatting
-              (sizes, types?), something like: 
-              "%ip4 %20s %i %-": "treat first column as IPv4 addr,
-              second as string with max length 20 chars, 
-              third as integer,
-              type of fourth determine by other mechanism"
+``fmt:<format string>`` to pass additional information about column formatting
+(sizes, types?), something like: ``fmt:'%ip4 %20s %i %-'``: *"treat first column as IPv4 addr,
+second as string with max length 20 chars, third as integer,
+type of fourth determine by other mechanism"*
 
-              It is somewhat redundant feature because column format
-              may also be determined by: 
-              - well-known names (Interface, MAC, Route, IPv4, Capacity)
-              - column names, program names and - possible - program
-                version taken from meta-fields and described in optional
-                configuration database (like termcap one)
-              - format can be guessed ("if it is all-numeric one then 
-                convert it to standard integer")                                                                                        
- 
+It is somewhat redundant feature because column format
+may also be determined by: 
+- well-known names (Interface, MAC, Route, IPv4, Capacity)
+- column names, program names and - possible - program
+  version taken from meta-fields and described in optional
+  configuration database (like termcap one)
+- format can be guessed ("if it is all-numeric one then 
+  convert it to standard integer") although it is a tricky 
+
+---- 
 #### Start of header block. 
-
 Marks NEXT line as a header line. There are two possibbilities, I'm unsure which should be selected:
 
-      b1) single, empty comment: '#'
-      b2) single, empty line:   ''
+1. single, empty comment: '#'
+OR
+2. single, empty line:   ''
   
-      That - MANDATORY - line has additional purpose: provide better,
-      visual separation between 'machine' and regular, tabular data
-      and was explicitly indicated by test subjects as "important
-      difference".
+That - MANDATORY - line has additional purpose: provide better,
+visual separation between 'machine' and regular, tabular data
+and was explicitly indicated by test subjects as "important
+difference".
 
-#### ordinary comments
+----
+#### Ordinary comments
 
-, that starts with '# '. This is a place for
-      extra messages like:
+, that starts with '# '. This is a place for extra messages like:
 
-        # total count: 30
-        # Active Internet connections (including servers) 
-        and so on...
+    # total count: 30
+    # Active Internet connections (including servers) 
 
-#### error messages (optional)
+and so on...
+
+#### Error messages (optional)
 
 , that starts from '#err '. Yes, I know
-     about stderr - but often stderr are redirected to stdout and it
-     may be convinient for future filters (for marking them in red,
-     for example)
+about stderr - but often stderr are redirected to stdout and it
+may be convinient for future filters (for marking them in red,
+for example)
 
 #### warning messages (optional)
 
-, that starts from '#warn '. Rationale
-     as above.
+, that starts from '#warn '. Rationale as above.
 
 
 ### Headers
