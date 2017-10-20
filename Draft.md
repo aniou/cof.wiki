@@ -76,7 +76,7 @@ few subtypes):
     -     1.2.3.2     00:11:32:cc:aa:bb  wm0           < tabular data
     -     1.2.3.1     aa:aa:bb:20:1a:cb  wm0
     -     1.2.3.91    44:8a:5b:aa:aa:aa  wm0
-    #err Something gone wrong!                         < error message
+    #err arp Something gone wrong!                         < error message
 
 ### Special lines
 Lines that starts from a hash: `#`, optionally followed by space  and by 
@@ -88,10 +88,9 @@ In my opinion tools shouldn't hide meta-data from users - output can be
 visibility but user should see the same data from 'raw' and 'filtered'
 output.
 
-1. Meta-data for filters
+1. Meta-data 
    ```
-   # meta key:value    key2:value2
-   # meta key3:value3  key3:value3
+   # meta <key>:<value> <key>:<value> <key>:<value> 
    ```
    Meta-lines should be formatted in pleasant-for-raw-eye form and
    may be split into multiple lines. Meta-lines shouldn't be overused
@@ -108,16 +107,24 @@ output.
      20 chars, third as integer, type of fourth should be determine in other
      way"*
 
-    It is somewhat redundant feature because column format may also be 
-    determined by: 
-    - well-known names, hard-coded into tools (Interface, MAC, Route, IPv4)
-    - column names, program names and - possible - program version taken 
-      from meta-fields and described in optional configuration database 
-      (like termcap one)
-    - format can be guessed ("if it is all-numeric one then convert it to 
-      standard integer") although it requires some caution
+     It is somewhat redundant feature because column format may also be 
+     determined by: 
+     - well-known names, hard-coded into tools (Interface, MAC, Route, IPv4)
+     - column names, program names and - possible - program version taken 
+       from meta-fields and described in optional configuration database 
+       (like termcap one)
+     - format can be guessed ("if it is all-numeric one then convert it to 
+       standard integer") although it requires some caution
 
-2. Start of header block
+   Example:
+   ```
+   # meta prog:/bin/df  
+   # meta fmt:'%s %s %s %s"
+   ```
+
+   ---------------------------------------------------------------
+
+2. Headers indicator
    ```
    #
    ```
@@ -128,36 +135,49 @@ output.
    and was explicitly indicated by test subjects as "important
    difference".
 
-----
-#### Ordinary comments
+   ---------------------------------------------------------------
 
-, that starts with '# '. This is a place for extra messages like:
+3. Message
+   ```
+   # <message>
+   ```
+   Line, that starts with hash and space: `# `. This is a place 
+   for additional, unstructured messages. 
+   Example:
+   ```
+   # total count: 30
+   # Active Internet connections (including servers) 
+   ```
 
-    # total count: 30
-    # Active Internet connections (including servers) 
+   ---------------------------------------------------------------
 
-and so on...
+4. Error messages (optional)
+   ```
+   #err <progname> <message text>
+   ```
+   Starts from `#err ` followed by program name and message text. 
+   I know about stderr - but often stderr is redirected to stdout 
+   and additional, optional marker may be convenient for filters 
+   (for additional emphasis). 
+   Example:
+   ```
+   #err df Invalid moon phase detected. T
+   ```
 
-#### Error messages (optional)
+   ---------------------------------------------------------------  
 
-, that starts from '#err '. Yes, I know
-about stderr - but often stderr are redirected to stdout and it
-may be convinient for future filters (for marking them in red,
-for example)
+5. Warning messages (optional)
+   ```
+   #warn <progname> <message text>
+   ```
+   Starts from `#warn ` followed by program name and message text. 
 
-#### warning messages (optional)
-
-, that starts from '#warn '. Rationale as above.
-
+   ---------------------------------------------------------------
 
 ### Headers
 Defines column names and allow filters to determine  kind of data 
 in particular column.
 
-XXX - discard spaces
-
-I'm not sure about preffered format, there is a dillema - should
-space be allowed in column names? From one side - it is more 
     pleasant to read but:
     - forces us to restrict column separator to TAB
     - make parsers more complicated, require escaping like:
