@@ -1,5 +1,4 @@
-
-# WORK IN PROGRESS!
+# WORK IN PROGRESS! 
 
 _Motto:_ https://xkcd.com/927/
 
@@ -22,36 +21,34 @@ There is a NetBSD own project [proposal][l3] too.
 I got some basic assumptions. 
 1. Number of changes - both in-code and user-visible ones - should be minimized.
 2. Output format itself should be:
-   - directly (without additional tools) readable for users
-   -  by existing tools (cut, awk, grep)
-   3. backward-compatible
-
-3. make whole mechanism optional
-4. make whole mechanism modular and open to future improvements
-5. create light, easy to use tool(s) for daily sysadmins routines, able to:
-   1. filter data by criteria
-   2. select some columns
-   3. re-order data
-   4. (optional) colorize
-   5. (optional) convert them to json/xml/yaml/whatever
+   - directly (i.e. without additional tools) readable for users
+   - parsable by existing tools (cut, awk, grep)
+3. Existing tools should retain backward-compatibility.
+4. Whole mechanism should be modular and open to future improvements
+5. Following operations should be easy to implement in new and existing tools:
+   - filtering data according to different rules (greater than, smaller than, equal to...)
+   - selecting subset of data (for example "only mount point and capacity from df output")
+   - re-ordering data
+   - converting output data to JSON/YAML/XML/...
 
 In this document that kind of programs are called 'filters'.
 
-After examining several data-formats (JSON, YAML) and production-ready project
-(libxo in FreeBSD) I realized that there is only one format able to fulfil
-all tasks: simple, well-defined tabular format.
+After examining few data-formats (JSON, YAML) and already available projects
+(libxo in FreeBSD) I realized that tere is only one suitable format: simple, 
+well-defined tabular plain text.
 
-Current status
---------------
+Current tools 
+-------------
+Current status is a mess. Typical output is separated by spaces or tabs,
+usually output is also column-aligned. Sometimes columns are separated by 
+commas (dkctl), sometimes by equals sign (sysctl, mixerctl). 
+We can read a data from any column by awk or cut but we must remember about 
+excluding  column name (in every case) or part of column name or separator 
+between column names and data (cpuctl).
 
-Current status is a mess. Sometimes data are separated by commas (dkctl),
-sometimes by equals sign (sysctl, mixerctl). We can read a data from any
-column by awk but we must remember about excluding column name (everywhere)
-or part of column name or separator between column names and data (cpuctl).
-
-For example, if we need an src IP from netstat: we need to skip ('Local') and 
-word  '(including' from unstructured message. After that we must strip a 
-last octet, separated by dot. And so on...
+For example, if we need an src IP from netstat: we need to skip *part* of column
+name ('``Local``') and word  '``(including``' output. Then we must strip a  last 
+octet, separated by dot. And so on...
 
 Example:
 
@@ -62,15 +59,16 @@ Example:
     tcp        0      0  1.2.3.221.22           1.2.3.91.37276         ESTABLISHED
     tcp        0      0  *.22                   *.*                    LISTEN
 
-Some tools provide a rudimentary filters and column selectors (ps).
+Some tools provide a rudimentary filters and column selectors (ps) but it isn't
+a standard.
 
-Format proposals
-----------------
+New tabular format
+------------------
+After several iterations and tests made on innocent humans (shame on me), 
+for sake of a better readability, I've even simplified my initial thoughts: 
+in the current form we have only **three** types of lines (alongside with 
+few subtypes):
 
-After several iterations and tests made on humans (shame on me), for
-sake of a better readability, I've even simplified my initial project. 
-In the current form we have only three general types of lines (along
-with some subtypes):
 
 
 1. Special lines that starts from '#'. All of them should and may be 
