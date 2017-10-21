@@ -54,7 +54,7 @@ In this document programs that consumes, parses and displays new output
 format, according to some criterias are called '**filters**'.
 
 After examining few data-formats (JSON, YAML) and already available projects
-(libxo in FreeBSD) I realized that only one format is fulfill all requirements:
+(libxo in FreeBSD) I realized that only one format fulfills all requirements:
 simple, well-defined, tabular plain text.
 
 # Output format - current status
@@ -109,7 +109,7 @@ output.
 
 ### Meta-data 
     # meta <key>:<value> <key>:<value> <key>:<value> 
-Meta-lines should be formatted in pleasant-for-raw-eye form and
+Meta-lines should be formatted in pleasant for eye form and
 may be split into multiple lines. Meta-lines shouldn't be overused
 because it can create visual chaos.
 
@@ -302,7 +302,7 @@ There already are many: awk, sed, perl, python, cut, grep... But improved
 output format will make a room for some new utilities that may be useful
 for users and system administrators.
 
-During my test I wrote a kind of "technology demonstrator", simple tool
+During my tests I wrote a kind of "technology demonstrator", simple tool
 called ``sel`` that helps me in testing and verifying various use cases.
 `sel` is available from [github repo](https://github.com/aniou/cof).
 
@@ -392,7 +392,7 @@ in FreeBSD.
 ## XML
 There were discussions and various tools/libraries (libprop, xmlgrep) - but 
 I simply don't see XML in role of basic messaging format for daily routines 
-so I even don't dig into.
+so I even don't dig into it.
 
 ## JSON
 - https://en.wikipedia.org/wiki/JSON
@@ -434,7 +434,7 @@ Cons
   **BUT** there are [interesting tools](https://github.com/micha/json-table)
 
 - [example from manual](https://juniper.github.io/libxo/libxo-manual.html#json-output)
-  looks nice, but more complicated ones doesn't 
+  looks nice, but more complicated ones don't 
  
 - JSON isn't stream-oriented  ([but there is a Line_Delimited_JSON](https://en.wikipedia.org/wiki/JSON_Streaming#Line_delimited_JSON)).
   Unfortunately - DLJSON isn't readable.
@@ -458,7 +458,7 @@ Pros
 
 Cons
 - overcomplicated specification and parsers
-- not-so-readable after all (I tried some variants but the was unreadable
+- not-so-readable after all (I tried some variants but they was unreadable
   without syntax-hilighting and event then effect wasn't good).
 
 
