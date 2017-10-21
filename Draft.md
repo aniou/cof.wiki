@@ -29,13 +29,14 @@ There is a NetBSD own project [proposal][l3] too.
    - re-ordering data
    - converting output data to JSON/YAML/XML/...
 
-In this document that kind of programs are called 'filters'.
+In this document programs that consumes, parses and displays new output
+format, according to some criterias are called '**filters**'.
 
 After examining few data-formats (JSON, YAML) and already available projects
 (libxo in FreeBSD) I realized that tere is only one suitable format: simple, 
 well-defined tabular plain text.
 
-## Current tools 
+## Current tools XXX - reword
 Current status is a mess. Typical output is separated by spaces or tabs,
 usually output is also column-aligned. Sometimes columns are separated by 
 commas (dkctl), sometimes by equals sign (sysctl, mixerctl). 
@@ -97,6 +98,9 @@ output.
    - `prog:<name or path to binary>`: with full pathname or program name. 
       It may be used by filter to adjust behaviour or to format data 
       according additional criteria, based on program name or version.
+
+   - `version:<version string>`: program version. May be useful in the
+      future or when some tools (for example GNU-ones) has similar name.
 
    - `fmt:<format string>`: additional information about columns (sizes,
      data types). For example `fmt:'%ip4 %20s %i %-'`: should be interpreted
@@ -175,73 +179,73 @@ output.
 Defines column names and allow filters to determine  kind of data 
 in particular column.
 
-I'm also against using dot '.' because it closes a way to write more 
-complicated fiters/combiners (like: 'take output from two commands and combine them).
+In principle column names should be limited to characters that
+doesn't conflict with shell commands and filters operands (see
+below). So, typical alphanumerics, underscores, dashes and percent
+signs should be sufficient.
 
-   So, for column names, I prefer:
-     - [a-zA-Z0-9]
-     - underscore
-     - minus-sign 
-     - percent-sign(?)  - rather not. It is convinient for macros
-                          or in-filter expansions and does not
-                          conflict with shell
-     - [any proposals]?
+In this model internationalization mechanisms (i.e. translating 
+column names to localized ones) may be transferred to filters-level, 
+which will makes integration witch tools easier (no more `LANG=C`
+in every script).
 
-   All headers should fit into single line.
+All headers MUST fit into single line.
 
-   Headers MUST be treated as case insensitive. It is more pleasant
-   to write `where local_ipv4=1.2.3.4` than `Local_IPv4=`
+Headers should be treated by filters as case insensitive. It is more 
+convenient  to write ``where local_ipv4=1.2.3.4`` than ``Local_IPv4=...``
 
-   Headers shouldn't be separated from data by additional, vertical
-   marks, like `--------` (like in cpuctl output). This is redundant.
-
+Headers shouldn't be separated from data by additional, vertical marks, 
+like `--------` (like in ``cpuctl`` output). This is redundant and may
+be added by filters.
 
 ### Data
 Column-formatted, separated by tabs and spaces.
  
-   We should provide basic guidelines for data formatting, i.e.:
-   a) allow/disallow suffixes like KiB, kb, M etc. (as far I can 
-      see there is no problem with suffixes)
+We should provide basic guidelines for data formatting, i.e.:
+1. allow/disallow suffixes like KiB, kb, M etc. (as far I can 
+   see there is no problem with suffixes)
 
-   b) allow/disallow using percent sign '%' to denote percentage
-      values. It is redundant, I think, and should be forbidden
-      - column names give us enough information about kind of data
+2. allow/disallow using percent sign `%` to denote percentage
+   values. It is redundant, I think, and should be forbidden
+   - column names give us enough information about kind of data
+   but it is easy to parsing, so I don't have fixed opinion in
+   this case.
 
-   c) using quotations when string data may contains tabs or spaces?
-      This is most tricky part.
+3. using quotations when string data may contains tabs or spaces?
+   This is most tricky part.
 
-   d) unknown/not applicable/missing values: there are several 
-      possibilites, like: '-' or '?' or '_'. 
+4. unknown/not applicable/missing values: there are several 
+   possibilities, like: `-` or `?` or `_`. 
 
-      There should be only one value - but it also depends from 
-      selected variant of filter syntax (see below). Some forms
-      may conflict with current shells or getopt library 
-      ('?' or '-').                                                                                                                     
+   There should be only one value - but it also depends from 
+   selected variant of filter syntax (see below). Some forms
+   may conflict with current shells or getopt library (`?` or `-`).                                                                                                                     
 
-   e) "ANY IP addr" should be denoted as '0.0.0.0', not by asterisk
+5. "ANY IP addr" should be denoted as '0.0.0.0', not by asterisk
+   (also due to shell interactions)
 
 ### Samples
-  Some additional examples (with colored variants included) will
-  be available at: http://aniou.smutek.pl/cof/sample.html 
+Some additional examples (with colored variants included) will
+be available at [external page](http://aniou.smutek.pl/cof/sample.html).
 
-  a) current arp
+1. Current arp format
 
     localhost$ arp -an
     ? (1.2.3.2) at 00:11:32:cc:aa:bb on wm0
     ? (1.2.3.1) at aa:aa:bb:20:1a:cb on wm0
     ? (1.2.3.91) at 44:8a:5b:aa:aa:aa on wm0
 
-  b) new arp
+2. New arp format
 
     localhost$ arp -an
-    # meta prog:/usr/sbin/arp ver:2
+    # meta prog:/usr/sbin/arp 
     #
     Host  IPv4        MAC                Interface
     -     1.2.3.2     00:11:32:cc:aa:bb  wm0
     -     1.2.3.1     aa:aa:bb:20:1a:cb  wm0
     -     1.2.3.91    44:8a:5b:aa:aa:aa  wm0
 
-  c) new df   
+3. New df   format
 
     $ df
     # meta prog:/bin/df version:8.25-gnu
@@ -250,7 +254,7 @@ Column-formatted, separated by tabs and spaces.
     udev              1837416         0   1837416        0 /dev
     tmpfs              371560      5956    365604        2 /run
 
-  d) new netstat
+4. New netstat format
 
     localhost$ netstat -an -f inet6
     # meta prog:/sbin/netstat
@@ -258,35 +262,30 @@ Column-formatted, separated by tabs and spaces.
     #
     Proto Recv-Q Send-Q  Local_Addr Local_port Foreign_Addr Foreign_Port  State
     tcp6       0      0    0.0.0.0          22      0.0.0.0            -  LISTEN
-
-    - I'm not sure about 'Proto' column. Maybe it should be 'tcp' with extra 'Family'                                                   
-   column instead?
+    ...
+    I'm not sure about 'Proto' column. Maybe it should be 'tcp' with extra 'Family'                                                   
+    column instead?
 
 
 ## Open questions
-
-Choose format or filter logic for following:
-
+Choose format or filter logic for following, not tabular data:
 - ifconfig
 - df -G
 - ping
 
 
-
 ## Utilities
-At first - there already are many: awk, sed, perl, python, cut, grep... 
-But improved output format make a room for some new utilities that may
-get users attention.
+There already are many: awk, sed, perl, python, cut, grep... But improved 
+output format will make a room for some new utilities that may be useful
+for users and system administrators.
 
-In general I want to achieve something like PowerShell behaviour, but 
-without hassle and cruft. As side effect I should be able to create 
-various output filters, internationalise messages and column names, 
-convert data to various formats and made routine administration tasks 
-easier - all in  "proper unix way".
+During my test I wrote a kind of "technology demonstrator", simple tool
+called ``sel`` that helps me in testing and verifying various use cases.
 
-For example, in PowerShell we are able to do something like that:
+It is inspired by some PowerShell features, but without all hassle and
+cruft. For example, in PS, we are able to do something like that:
 
-   Y:\> Get-Process | Select VM,Id,Handles,Name | select -last 5
+    Y:\> Get-Process | Select VM,Id,Handles,Name | select -last 5
 
             VM          Id     Handles Name
             --          --     ------- ----
@@ -297,15 +296,10 @@ For example, in PowerShell we are able to do something like that:
       56348672        5244         205 WUDFHost
 
 
-At this moment I have a kind of sketch-like program, called 'sel'.
-It looks terrible and works unreliable but is sufficient to test
-general look-and-feel.
+*Word of warning: some samples were created from gnu-tools on linux host.* 
 
-Word of warning: some samples were created from gnu-tools on linux host 
-- at this stage this is irrelevant for general idea.
-
-Example: "show columns number 1,2,3 and one named 'mounted' but only when
-'Filesystem' is equal to 'tmpfs' and column 'Used' is greater than 10.
+Example: *"show columns number 1,2,3 and one named 'Mounted' but only when
+'Filesystem' is equal to 'tmpfs' and column 'Used' is greater than 10"*.
 
     $ df | sel 1,2,3,mounted where Filesystem -eq tmpfs -a Used -gt 10
     Filesystem 1024-blocks   Used  Mounted        
@@ -313,8 +307,7 @@ Example: "show columns number 1,2,3 and one named 'mounted' but only when
     tmpfs          1857800  56916  /dev/shm      
     tmpfs           371560     36  /run/user/3000 
 
-"Take only single value" [XXX: in such case output value shouldn't be 
-padded by spaces, how achieve that?]
+*"Get single value"*
 
     $ df | sel -q Used where Mounted -eq /opt
     123456
@@ -332,15 +325,14 @@ Raw output (discussed below):
 
 Possible features - command combining?
 
-  ( netstat -f inet6 ; arp -n ) | \
-       sel netstat.source_ipv4, \
-           arp.mac \
-     where "netstat.source_ipv4 -eq arp.ipv4 -a netstat.state -eq 'ESTABLISHED'"
+    ( netstat -f inet6 ; arp -n ) | \
+         sel netstat.source_ipv4, \
+             arp.mac \
+      where "netstat.source_ipv4 -eq arp.ipv4 -a netstat.state -eq 'ESTABLISHED'"
 
 ## Integration with existing tools
-
-Word of warning: this particular area was not tested and I'm not sure that
-that is a best possible solution. 
+Word of warning: this particular area was not well-tested and I'm not 
+sure that that is a best possible solution. 
 
 Integration with external filter may be made in the same way as man(1)
 utility uses PAGER variable. There should be additional parameter that
