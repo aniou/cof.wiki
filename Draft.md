@@ -74,7 +74,7 @@ few subtypes):
     -     1.2.3.2     00:11:32:cc:aa:bb  wm0           < tabular data
     -     1.2.3.1     aa:aa:bb:20:1a:cb  wm0
     -     1.2.3.91    44:8a:5b:aa:aa:aa  wm0
-    #err arp Something gone wrong!                         < error message
+    #err arp Something gone wrong!                     < error message
 
 ## Special lines
 Lines that starts from a hash: `#`, optionally followed by space  and by 
@@ -92,7 +92,7 @@ Meta-lines should be formatted in pleasant-for-raw-eye form and
 may be split into multiple lines. Meta-lines shouldn't be overused
 because it can create visual chaos.
 
-At this moment I can see two, possible use-cases for meta fields: 
+At this moment I can see some use-cases for meta fields: 
 - `prog:<name or path to binary>`: with full pathname or program name. 
    It may be used by filter to adjust behaviour or to format data 
    according additional criteria, based on program name or version.
@@ -112,13 +112,14 @@ At this moment I can see two, possible use-cases for meta fields:
    - column names, program names and - possible - program version taken 
      from meta-fields and described in optional configuration database 
      (like termcap one)
-   - format can be guessed ("if it is all-numeric one then convert it to 
-     standard integer") although it requires some caution
+   - format can be guessed (*"if it is all-numeric one then convert it to 
+     standard integer"*) although it requires some caution
 
 Example:
-  
+   ```
    # meta prog:/bin/df  
    # meta fmt:'%s %s %s %s"
+   ``` 
 
 ### Headers indicator
 
@@ -143,8 +144,6 @@ difference".
    # Active Internet connections (including servers) 
    ```
 
-   ---------------------------------------------------------------
-
 ### Error messages (optional)
    ```
    #err <progname> <message text>
@@ -155,10 +154,8 @@ difference".
    (for additional emphasis). 
    Example:
    ```
-   #err df Invalid moon phase detected. T
+   #err df Invalid moon phase detected. 
    ```
-
-   ---------------------------------------------------------------  
 
 ### Warning messages (optional)
    ```
@@ -166,7 +163,6 @@ difference".
    ```
    Starts from `#warn ` followed by program name and message text. 
 
-   ---------------------------------------------------------------
 
 ## Headers
 Defines column names and allow filters to determine  kind of data 
@@ -222,14 +218,16 @@ Some additional examples (with colored variants included) will
 be available at [external page](http://aniou.smutek.pl/cof/sample.html).
 
 1. Current arp format
-
+    ``` 
     localhost$ arp -an
     ? (1.2.3.2) at 00:11:32:cc:aa:bb on wm0
     ? (1.2.3.1) at aa:aa:bb:20:1a:cb on wm0
     ? (1.2.3.91) at 44:8a:5b:aa:aa:aa on wm0
+    ```
 
 2. New arp format
 
+    ```
     localhost$ arp -an
     # meta prog:/usr/sbin/arp 
     #
@@ -237,18 +235,22 @@ be available at [external page](http://aniou.smutek.pl/cof/sample.html).
     -     1.2.3.2     00:11:32:cc:aa:bb  wm0
     -     1.2.3.1     aa:aa:bb:20:1a:cb  wm0
     -     1.2.3.91    44:8a:5b:aa:aa:aa  wm0
+    ```
 
 3. New df   format
 
+    ```
     $ df
     # meta prog:/bin/df version:8.25-gnu
     #
     Filesystem    1024-blocks      Used Available Capacity Mounted
     udev              1837416         0   1837416        0 /dev
     tmpfs              371560      5956    365604        2 /run
+    ```
 
 4. New netstat format
 
+    ```
     localhost$ netstat -an -f inet6
     # meta prog:/sbin/netstat
     # Active Internet6 connections (including servers)
@@ -256,12 +258,14 @@ be available at [external page](http://aniou.smutek.pl/cof/sample.html).
     Proto Recv-Q Send-Q  Local_Addr Local_port Foreign_Addr Foreign_Port  State
     tcp6       0      0    0.0.0.0          22      0.0.0.0            -  LISTEN
     ...
+    ```
+
     I'm not sure about 'Proto' column. Maybe it should be 'tcp' with extra 'Family'                                                   
     column instead?
 
 
 ## Open questions
-Choose format or filter logic for following, not tabular data:
+Choose format or filter logic for following, non-tabular data:
 - ifconfig
 - df -G
 - ping
@@ -289,7 +293,7 @@ cruft. For example, in PS, we are able to do something like that:
       56348672        5244         205 WUDFHost
 
 
-*Word of warning: some samples were created from gnu-tools on linux host.* 
+Word of warning: some samples were created from gnu-tools on Linux host.
 
 Example: *"show columns number 1,2,3 and one named 'Mounted' but only when
 'Filesystem' is equal to 'tmpfs' and column 'Used' is greater than 10"*.
@@ -329,80 +333,67 @@ Word of warning: this particular area was not well-tested and I'm not
 sure that that is a best possible solution. 
 
 Integration with external filter may be made in the same way as man(1)
-utility uses PAGER variable. There should be additional parameter that
-allow us to pass arguments directly to filter. Somewhat like '--libxo'
+utility uses `PAGER` variable. There should be additional parameter that
+allow us to pass arguments directly to filter. Somewhat like `--libxo`
 in FreeBSD.
 
-1. output format may be selected by two environment variables: general 
-   and particular, for example:
+1. Output format may be selected by two environment variables: general 
+   and particular one, for example:
    
    ``` 
-   OUTPUT_FORMAT=classic  - forces current behaviour
+   OUTPUT_FORMAT=classic  - forces current behavior
    OUTPUT_FORMAT=cof      - select 'new' format
    OUTPUT_FORMAT_df=cof   - the same but only for 'df' 
    ```
 
-2. optional automatic filter may be selected in the same way:
+2. Optional automatic filter may be selected in the same way:
    ```
    OUTPUT_FILTER    = /usr/bin/sel   - select filter for all commands
    OUTPUT_FILTER_df =                - disable filter for single command
    ```
-3. passing extra parameters:
-
-   Option name should be easy to use and pass directly to $OUTPUT_FILTER
-   I'm also affraid about possible clashes in getopt.
+3. Passing parameters to integrated filter:
+   Filter's options should be easy to use and pass directly 
+   to `$OUTPUT_FILTER`. 
 
    Possible options:
-   c1) df -/ '[filter here]'            (it is a valid option)?
-   c2) df --of '[filter options here]'  (from 'output filter')
+   a. `df -/ '[filter here]'` (is it a valid option for bsd getopt?)
+   b. `df --of '[filter options here]'`
 
-5. Filter's own arguments
 
-There are three kinds of arguments that filter can consume:
+## sel - technology demonstrator
+`sel` is available from [github repo][https://github.com/aniou/cof].
 
-   sel [flags] [selectors] [filters]
+Now, `sel` uses two kinds of parameters format:
 
-a) flags like '-q' - quiet (output only data)
+    $ sel --help
+    Usage(1): sel [-qh] [<column>, [<column>, ...]] [where <filter>]
+    Usage(2): sel [-qh] -f [<column>, [<column>, ...]] [-w <filter>]
 
-   sel -q [selectors] [filters]
+There are three kinds of arguments that `sel` can consume:
+`sel [flags] [selectors] [filters]`
 
-b) selector fields - column names or numbers. There are 
+1. flags, like `-q` - quiet ("skip headers")
+   `sel -q [selectors] [filters]`
+
+2. selector fields - column names or numbers. There are 
    at least two possibilities - with and without option:
 
-   b1) df | sel 1,2,mounted 
-       
-       in variant with integrated-filter it may be one of:
+   a. `df | sel 1,2,Mounted`
 
-       df -/ 1,2,mounted      
-       df --of 1,2,mounted
+   b. `df | sel -f 1,2,Mounted`
 
+3. filter field denoted by `where` or `-w`
 
-   b2) df | sel -f 1,2,mounted    <- I prefer that one due to consistency
-                                     with flags  
+   a. `df | sel 1,2,Mounted where Used -gt 0`
 
-       in variant with integrated-filter it may be one of:
-
-       df -/ '-f 1,2,mounted'
-       df --of '-f 1,2,mounted'
-
-c) filter field denoted by -w 
-
-   In previous version it was word 'where' but I change
-   it for sake of consistency.
+   b. `df | sel -f 1,2,Mounted -w Used -gt 0`
 
    When we come to filter syntax there are some alternatives.
    I rather prefer find-like syntax rather than sql-one - 
    it looks like less error-prone in shell environment.
 
-   For example, lack of quotation marks around Used>1 gave
-   us new file ('1') in place of expected result.
-
-   sel -f 1 -w Used>1      
-
-   Lack o quotation in this case is easier to spot:
-
-   sel -f 1 -w Used -gt 1
-
+   For example, lack of quotation marks around `Used>1` create
+   new file ('1') in place of expected result.
 
    - column names are case insensitive
    - literals should be enclosed in single quotes: ''
@@ -413,27 +404,15 @@ c) filter field denoted by -w
    - filters may be grouped by ()
    
 
-   Some examples:
-
-
-
-- arguments format:
-
-    sel 1,2,3 where field -lt value 
-
-    sel -f 1,2,field -w field -lt value
-
-
-
-# Some background: existing formats and implementations
+# Already existing formats and implementations
 
 ## XML
-There were discussions and various tools/libraries (libprop, xmlgrep)
-- but I simply don't see XML in role of basic messaging format for daily 
-routines so I even don't dig into.
+There were discussions and various tools/libraries (libprop, xmlgrep) - but 
+I simply don't see XML in role of basic messaging format for daily routines 
+so I even don't dig into.
 
 ## JSON
-Additional reading:
+- https://en.wikipedia.org/wiki/JSON
 - https://en.wikipedia.org/wiki/JSON_Streaming#Line_delimited_JSON
 
 Pros
@@ -445,12 +424,8 @@ Pros
   implementation details and so on
 
 Cons
-- not convenient for humans to read, after all:
-
-   # df --libxo='json'
-   {"storage-system-information": {"filesystem": [{"name":"/dev/gpt/rootfs","total-blocks":20307196,"used-blocks":1449604,"available-blocks":17233020,"used-percent":8,"mounted-on":"/"}, {"name":"devfs","total-blocks":1,"used-blocks":1,"available-blocks":0,"used-percent":100,"mounted-on":"/dev"}]}
-}
-
+- not convenient for standard shell tools nor humans, after all:
+   ```
     $ df --libxo='json,pretty,no-top'
     "storage-system-information": {
       "filesystem": [
@@ -472,23 +447,26 @@ Cons
         }
       ]
     }
+  ```
+  **BUT** there are [interesting tools](https://github.com/micha/json-table)
 
-- [example from manual][x1] looks nice, but more complicated ones aren't 
-  pleasant to read 
-
-  [x1]: https://juniper.github.io/libxo/libxo-manual.html#json-output
-
-- JSON isn't stream-oriented ([but see a Line_Delimited_JSON][j1])
-
-  [j1]: https://en.wikipedia.org/wiki/JSON_Streaming#Line_delimited_JSON
+- [example from manual](https://juniper.github.io/libxo/libxo-manual.html#json-output)
+  looks nice, but more complicated ones doesn't 
+ 
+- JSON isn't stream-oriented  ([but there is a Line_Delimited_JSON](https://en.wikipedia.org/wiki/JSON_Streaming#Line_delimited_JSON)).
+  Unfortunately - DLJSON isn't readable.
 
 - creating proper JSON requires from us "opening" and "closing" sections, see
   libxo examples. Whole process is tedious and libxo even has additional mode
-  [as workaround][x2] (see 'DTRT Mode')
+  [as workaround](https://www.unix.com/man-page/freebsd/3/xo_open_container_d/) (see 'DTRT Mode')
 
-  [x2]: https://www.unix.com/man-page/freebsd/3/xo_open_container_d/
 
 ## YAML
+I was fascinated by YAML but - finally - I gave up.
+- http://yaml.org/
+- https://en.wikipedia.org/wiki/YAML
+- https://arp242.net/weblog/yaml_probably_not_so_great_after_all.html 
+
 Pros
 - also well-known
 - better suited for stream data than JSON (but: how about LDJSON?)
@@ -500,29 +478,34 @@ Cons
 - not-so-readable after all (I tried some variants but the was unreadable
   without syntax-hilighting and event then effect wasn't good).
 
+
+## TOML
+"Simpler than YAML" but - unfortunately - not compatible with my assumptions 
+- https://github.com/toml-lang/toml
+
+
 ## FreeBSD libxo
+It is not a format but existing and integrating into base system (FreeBSD)
+implementation that provides XML, JSON and HTML output.
 - https://wiki.freebsd.org/LibXo
 - https://juniper.github.io/libxo/libxo-manual.html
 
 Pros
 - From a console user point of view I don't see any of them, sorry:
-  - output is suitable for machine-parsing and inconvenient to read
-  - options are long and complicated
+  output is suitable for machine-parsing but inconvenient to read
+  (see previous examples in JSON section).
 
 Cons
 - I have fundamental objections against integrating such a complicated
   functionality as JSON/XML/HTML formatter into tools (even by shared 
   library)
 
-- I don't like idea of  about output structure into
-  one tools - libxo forces to define things like "open container",
-  "open section" and so on:
-
+- I don't like idea of embedding additional code, responsible of
+  formatting output formats into particular tools.Integration with
+  libxo requires things like "open container","open section" and so on:
   - https://github.com/freebsd/freebsd/blob/master/bin/df/df.c#L244
   - https://github.com/freebsd/freebsd/blob/master/bin/ls/print.c#L114
   - https://github.com/Juniper/libxo/blob/master/patches/vmstat.patch#L334
 
-- integration with libxo requires large amount of work
-  https://reviews.freebsd.org/D1380
-
-
+- integration with libxo requires [large amount of work][x3].
+  [x3]: https://reviews.freebsd.org/D1380
