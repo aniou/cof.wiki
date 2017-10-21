@@ -1,8 +1,31 @@
-# WORK IN PROGRESS! 
-
 # Common Output Format for unix-like tools
 
 _Motto:_ https://xkcd.com/927/
+
+# TOC
+- [Preface](#Preface)
+- [Basic assumptions](#Basic-assumptions)
+- [Output format - current status](#Output-format---current-status)
+- [New tabular format](#New-tabular-format)
+  - [Special lines](#Special-lines)
+    - [Meta-data ](#Meta-data)
+    - [Headers indicator](#Headers-indicator)
+    - [Message](#Message)
+    - [Error messages (optional)](#Error-messages-optional)
+    - [Warning messages (optional)](#Warning-messages-optional)
+  - [Headers](#Headers)
+  - [Data](#Data)
+  - [Examples](#Examples)
+  - [Open questions](#Open-questions)
+- [Utilities (filters)](#Utilities-filters)
+- [Integration with existing tools](#Integration-with-existing-tools)
+- [Other formats and implementations](#Other-formats-and-implementations)
+  - [XML](#XML)
+  - [JSON](#JSON)
+  - [YAML](#YAML)
+  - [TOML](#TOML)
+  - [FreeBSD libxo](#FreeBSD-libxo)
+
 
 # Preface
 There are periodically raised [discussions][l1]  and [attempts][l2] to define 
