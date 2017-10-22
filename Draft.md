@@ -11,8 +11,7 @@ _Motto:_ https://xkcd.com/927/
     - [Meta-data ](#meta-data)
     - [Headers indicator](#headers-indicator)
     - [Message](#message)
-    - [Error messages (optional)](#error-messages-optional)
-    - [Warning messages (optional)](#warning-messages-optional)
+    - [Error/warning messages (optional)](#error-messages-optional)
   - [Headers](#headers)
   - [Data](#data)
   - [Examples](#examples)
@@ -25,7 +24,7 @@ _Motto:_ https://xkcd.com/927/
   - [YAML](#yaml)
   - [TOML](#toml)
   - [FreeBSD libxo](#freebsd-libxo)
-
+- [Changes][#changes]
 
 # Preface
 There are periodically raised [discussions][l1]  and [attempts][l2] to define 
@@ -165,25 +164,23 @@ difference".
    # Active Internet connections (including servers) 
    ```
 
-### Error messages (optional)
+### Error and warning messages (optional)
    ```
    #err <progname> <message text>
+   #warn <progname> <message text>
+
    ```
-   Starts from `#err ` followed by program name and message text. 
-   I know about stderr - but often stderr is redirected to stdout 
-   and additional, optional marker may be convenient for filters 
-   (for additional emphasis). 
+   Starts from `#err ` or `#warn ` followed by program name and 
+   message text. 
+
+   Word of warning: implementation requires changes in libc due 
+   to err(3). Therefore that part should be considered as future 
+   work.
+
    Example:
    ```
    #err df Invalid moon phase detected. 
    ```
-
-### Warning messages (optional)
-   ```
-   #warn <progname> <message text>
-   ```
-   Starts from `#warn ` followed by program name and message text. 
-
 
 ## Headers
 Defines column names and allow filters to determine  kind of data 
@@ -489,3 +486,8 @@ Cons
   - https://github.com/Juniper/libxo/blob/master/patches/vmstat.patch#L334
 
 - integration with libxo requires [large amount of work](https://reviews.freebsd.org/D1380).
+
+# Changes
+#### 22-10-2012
+-  Add notice to error/warning messages - err(3) is a part of libc
+  
