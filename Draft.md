@@ -383,7 +383,9 @@ in FreeBSD.
    to `$OUTPUT_FILTER`. 
 
    Possible options:
+
    a. `df -/ '[filter here]'` (is it a valid option for bsd getopt?)
+
    b. `df --of '[filter options here]'`
 
 
