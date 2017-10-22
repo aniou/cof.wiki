@@ -359,11 +359,6 @@ Possible features - command combining?
 Word of warning: this particular area was not well-tested and I'm not 
 sure that that is a best possible solution. 
 
-Integration with external filter may be made in the same way as man(1)
-utility uses `PAGER` variable. There should be additional parameter that
-allow us to pass arguments directly to filter. Somewhat like `--libxo`
-in FreeBSD.
-
 1. Output format may be selected by two environment variables: general 
    and particular one, for example:
    
@@ -388,6 +383,7 @@ in FreeBSD.
 
    b. `df --of '[filter options here]'`
 
+4. Filter may be called in pipe-to-child schema (*untested*).
 
 # Other formats and implementations
 
