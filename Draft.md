@@ -24,7 +24,7 @@ _Motto:_ https://xkcd.com/927/
   - [YAML](#yaml)
   - [TOML](#toml)
   - [FreeBSD libxo](#freebsd-libxo)
-- [Changes][#changes]
+- [Changes](#changes)
 
 # Preface
 There are periodically raised [discussions][l1]  and [attempts][l2] to define 
