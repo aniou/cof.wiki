@@ -1,3 +1,5 @@
+*RST format test*
+
 Meta-data 
    ::
 
