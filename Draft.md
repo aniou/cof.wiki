@@ -489,5 +489,5 @@ Cons
 
 # Changes
 #### 22-10-2012
--  Add notice to error/warning messages - err(3) is a part of libc
+-  Add note to error/warning messages - err(3) is a part of libc
   
