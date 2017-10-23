@@ -11,7 +11,7 @@ _Motto:_ https://xkcd.com/927/
     - [Meta-data ](#meta-data)
     - [Headers indicator](#headers-indicator)
     - [Message](#message)
-    - [Error/warning messages (optional)](#error-messages-optional)
+    - [Error/warning messages (optional)](#error-and-warning-messages-optional)
   - [Headers](#headers)
   - [Data](#data)
   - [Examples](#examples)
