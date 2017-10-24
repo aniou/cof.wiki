@@ -56,6 +56,11 @@ After examining few data-formats (JSON, YAML) and already available projects
 (libxo in FreeBSD) I realized that only one format fulfills all requirements:
 simple, well-defined, tabular plain text.
 
+In my opinion solution based on tabular plain text offers the best balance 
+between readability, usability and amount of work required for implementation 
+while still being easy to parse. There are better formats for each, individual 
+aspect - but not for all of them simultaneously.
+
 # Output format - current status
 Current status is a mess. Typical output is separated by spaces or tabs,
 usually output is also column-aligned. Sometimes columns are separated by 
