@@ -61,6 +61,10 @@ between readability, usability and amount of work required for implementation
 while still being easy to parse. There are better formats for each, individual 
 aspect - but not for all of them simultaneously.
 
+Converting tabular data to other format, like XML is easy and requires only
+[few lines of code](https://github.com/aniou/cof#conversion-to-other-formats).
+In comparison - implementing libxo is [more complicated](https://github.com/Juniper/libxo/blob/master/patches/vmstat.patch).
+
 # Output format - current status
 Current status is a mess. Typical output is separated by spaces or tabs,
 usually output is also column-aligned. Sometimes columns are separated by 
