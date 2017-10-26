@@ -65,6 +65,12 @@ Converting tabular data to other format, like XML is easy and requires only
 [few lines of code](https://github.com/aniou/cof/tree/master/xml).
 In comparison - implementing libxo is [more complicated](https://github.com/Juniper/libxo/blob/master/patches/vmstat.patch).
 
+# Similar projects
+- [xml-coreutils](http://xml-coreutils.sourceforge.net/unix_xml.html) - although
+  I'm still a bit skeptic about XML though linked essay *"Is the Unix shell ready 
+  for XML?" is definitely worth reading. 
+  
+
 # Output format - current status
 Current status is a mess. Typical output is separated by spaces or tabs,
 usually output is also column-aligned. Sometimes columns are separated by 
