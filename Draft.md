@@ -26,8 +26,6 @@ _Motto:_ https://xkcd.com/927/
   - [FreeBSD libxo](#freebsd-libxo)
 
 # Changes
-*At beginning - because changelog is most important part of any draft.*
-
 #### 22-10-2017
 -  Add note to error/warning messages - err(3) is a part of libc
 
