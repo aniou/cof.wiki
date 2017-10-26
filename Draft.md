@@ -209,10 +209,35 @@ All headers MUST fit into single line.
 
 Headers should be treated by filters as case insensitive. It is more 
 convenient  to write ``where local_ipv4=1.2.3.4`` than ``Local_IPv4=...``
+**BUT**
+XML elements are case-insensitive, and we should have conversions to other
+formats in mind.
 
 Headers shouldn't be separated from data by additional, vertical marks, 
 like `--------` (like in ``cpuctl`` output). This is redundant and may
 be added by filters.
+
+### Proposed header format
+In general [*XML naming rules*](https://www.w3schools.com/xml/xml_elements.asp)
+as well *"XML best naming practices"* may give us a good starting point:
+> XML elements must follow these naming rules:
+> - Element names are case-sensitive
+> - Element names must start with a letter or underscore
+> - Element names cannot start with the letters xml (or XML, or Xml, etc)
+> - Element names can contain letters, digits, hyphens, underscores, and periods
+> - Element names cannot contain spaces
+> 
+> Any name can be used, no words are reserved (except xml).
+> 
+> Best Naming Practices
+> - Create descriptive names, like this: <person>, <firstname>, <lastname>.
+> - Create short and simple names, like this: <book_title> not like this: <the_title_of_the_book>.
+> - Avoid "-". If you name something "first-name", some software may think you want to subtract "name" from "first".
+> - Avoid ".". If you name something "first.name", some software may think that "name" is a property of the object "first".
+> - Avoid ":". Colons are reserved for namespaces (more later).
+> - Non-English letters like éòá are perfectly legal in XML, but watch out for problems if your software doesn't support them.
+
+
 
 ## Data
 Column-formatted, separated by tabs and spaces.
@@ -497,6 +522,9 @@ Cons
 - integration with libxo requires [large amount of work](https://reviews.freebsd.org/D1380).
 
 # Changes
-#### 22-10-2012
+#### 22-10-2017
 -  Add note to error/warning messages - err(3) is a part of libc
+
+#### 26-10-2017
+-  Some thoughts about [headers naming rules](#proposed-header-format)
   
