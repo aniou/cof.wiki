@@ -209,9 +209,12 @@ All headers MUST fit into single line.
 
 Headers should be treated by filters as case insensitive. It is more 
 convenient  to write ``where local_ipv4=1.2.3.4`` than ``Local_IPv4=...``
+
 **BUT**
-XML elements are case-insensitive, and we should have conversions to other
-formats in mind.
+
+XML elements are case-sensitive, and we should have conversions to other
+formats in mind as well as concise general behaviour (*"why column names
+in filter expressions are case-insensitive but XML not?"*).
 
 Headers shouldn't be separated from data by additional, vertical marks, 
 like `--------` (like in ``cpuctl`` output). This is redundant and may
