@@ -3,9 +3,9 @@
 _Motto:_ https://xkcd.com/927/
 
 # TOC
+- [Changes](#changes)
 - [Preface](#preface)
 - [Basic assumptions](#basic-assumptions)
-- [Output format - current status](#output-format---current-status)
 - [New tabular format](#new-tabular-format)
   - [Special lines](#special-lines)
     - [Meta-data ](#meta-data)
@@ -24,7 +24,17 @@ _Motto:_ https://xkcd.com/927/
   - [YAML](#yaml)
   - [TOML](#toml)
   - [FreeBSD libxo](#freebsd-libxo)
-- [Changes](#changes)
+
+# Changes
+*At beginning - because changelog is most important part of any draft.*
+
+#### 22-10-2017
+-  Add note to error/warning messages - err(3) is a part of libc
+
+#### 26-10-2017
+-  Some thoughts about [headers naming rules](#proposed-header-format)
+-  After some discussions and few readings I change my opinion [about XML](#xml) 
+   a little.
 
 # Preface
 There are periodically raised [discussions][l1]  and [attempts][l2] to define 
@@ -61,15 +71,8 @@ between readability, usability and amount of work required for implementation
 while still being easy to parse. There are better formats for each, individual 
 aspect - but not for all of them simultaneously.
 
-Converting tabular data to other format, like XML is easy and requires only
-[few lines of code](https://github.com/aniou/cof/tree/master/xml).
-In comparison - implementing libxo is [more complicated](https://github.com/Juniper/libxo/blob/master/patches/vmstat.patch).
-
-# Similar projects
-- [xml-coreutils](http://xml-coreutils.sourceforge.net/unix_xml.html) - although
-  I'm still a bit skeptic about XML though linked essay *"Is the Unix shell ready 
-  for XML?" is definitely worth reading. 
-  
+Converting tabular data to other format, like XML is relatively easy and 
+[straightforward](https://github.com/aniou/cof/tree/master/xml).
 
 # Output format - current status
 Current status is a mess. Typical output is separated by spaces or tabs,
@@ -428,9 +431,12 @@ sure that that is a best possible solution.
 # Other formats and implementations
 
 ## XML
-There were discussions and various tools/libraries (libprop, xmlgrep) - but 
-I simply don't see XML in role of basic messaging format for daily routines 
-so I even don't dig into it.
+There have been many attempts and interesting ways to use XML as a data 
+exchange format for UNIX tools. 
+
+- [xml-coreutils](http://xml-coreutils.sourceforge.net/unix_xml.html) - although
+  I'm still a bit skeptic about XML though linked essay *"Is the Unix shell ready 
+  for XML?"* is definitely worth reading. 
 
 ## JSON
 - https://en.wikipedia.org/wiki/JSON
@@ -530,10 +536,3 @@ Cons
 
 - integration with libxo requires [large amount of work](https://reviews.freebsd.org/D1380).
 
-# Changes
-#### 22-10-2017
--  Add note to error/warning messages - err(3) is a part of libc
-
-#### 26-10-2017
--  Some thoughts about [headers naming rules](#proposed-header-format)
-  
