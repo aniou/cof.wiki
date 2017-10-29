@@ -26,13 +26,18 @@ _Motto:_ https://xkcd.com/927/
   - [FreeBSD libxo](#freebsd-libxo)
 
 # Changes
-#### 22-10-2017
--  Add note to error/warning messages - err(3) is a part of libc
+#### 29-10-2017
+- Clarify meta prog: field - it should be a single-word identifier, not path to
+  binary. Former seems like more usable, for example during converting to XML,
+  full path doesn't act as identifier very well.
 
 #### 26-10-2017
 -  Some thoughts about [headers naming rules](#proposed-header-format)
 -  After some discussions and few readings I change my opinion [about XML](#xml) 
    a little.
+
+#### 22-10-2017
+-  Add note to error/warning messages - err(3) is a part of libc
 
 # Preface
 There are periodically raised [discussions][l1]  and [attempts][l2] to define 
