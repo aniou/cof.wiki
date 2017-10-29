@@ -108,7 +108,7 @@ in the current form we have only **three** types of lines (alongside with
 few subtypes):
 
     $ arp -n                                           < command invocation
-    # meta prog:/usr/sbin/arp ver:2                    < meta data 
+    # meta prog:arp ver:2                              < meta data 
     # there are three known addresses below            < not-structured message
     #                                                  < 'start-of-headers' marker
     Host  IPv4        MAC                Interface     < headers
@@ -134,9 +134,10 @@ may be split into multiple lines. Meta-lines shouldn't be overused
 because it can create visual chaos.
 
 At this moment I can see some use-cases for meta fields: 
-- `prog:<name or path to binary>`: with full pathname or program name. 
+- `prog:<identifier>`: ~~with full pathname or~~ program name. 
    It may be used by filter to adjust behavior or to format data 
    according additional criteria, based on program name or version.
+   Example: [conversion to XML](https://github.com/aniou/cof/tree/master/xml).
 
 - `version:<version string>`: program version. May be useful in the
    future or when some tools (for example GNU-ones) has similar name.
@@ -158,7 +159,7 @@ At this moment I can see some use-cases for meta fields:
 
 Example:
    ```
-   # meta prog:/bin/df  
+   # meta prog:df  
    # meta fmt:'%s %s %s %s"
    ``` 
 
@@ -296,7 +297,7 @@ be available at [external page](http://aniou.smutek.pl/cof/sample.html).
 
     ```
     localhost$ arp -an
-    # meta prog:/usr/sbin/arp 
+    # meta prog:arp 
     #
     Host  IPv4        MAC                Interface
     -     1.2.3.2     00:11:32:cc:aa:bb  wm0
@@ -308,14 +309,14 @@ be available at [external page](http://aniou.smutek.pl/cof/sample.html).
 
     ```
     $ df
-    # meta prog:/bin/df version:8.25-gnu
+    # meta prog:df ver:8.25-gnu
     #
     Filesystem    1024-blocks      Used Available Capacity Mounted
     udev              1837416         0   1837416        0 /dev
     tmpfs              371560      5956    365604        2 /run
     ```
 
-5. df output, colored by filter
+5. df output, colored by filter (older example):
 
    ![df-in-color](http://aniou.smutek.pl/cof/df-colored.png)
 
@@ -324,7 +325,7 @@ be available at [external page](http://aniou.smutek.pl/cof/sample.html).
 
     ```
     localhost$ netstat -an -f inet6
-    # meta prog:/sbin/netstat
+    # meta prog:netstat
     # Active Internet6 connections (including servers)
     #
     Proto Recv-Q Send-Q  Local_Addr Local_port Foreign_Addr Foreign_Port  State
@@ -385,7 +386,7 @@ Example: *"show columns number 1,2,3 and one named 'Mounted' but only when
 Raw output (discussed below):
 
     $ df
-    # meta prog:/bin/df version:8.25-gnu
+    # meta prog:df ver:8.25-gnu
     #
     Filesystem    1024-blocks      Used Available Capacity Mounted
     udev              1837416         0   1837416        0 /dev
